@@ -1999,8 +1999,8 @@ func (h *GatewayHandler) handleConcurrencyError(c *gin.Context, err error, slotT
 }
 
 func (h *GatewayHandler) handleFailoverExhausted(c *gin.Context, failoverErr *service.UpstreamFailoverError, platform string, streamStarted bool) {
-	// 上游给出的 Retry-After 原样告知客户端（如上游网关的 429），透传规则与默认映射两条路径都生效。
-	copyFailoverRetryAfter(c, failoverErr.ResponseHeaders)
+	// 上游明确的 429 限流冷却提示告知客户端（取整并按 gateway.retry_after_max_seconds 封顶），透传规则与默认映射两条路径都生效。
+	applyRateLimitRetryAfter(c, failoverErr, h.cfg)
 	statusCode := failoverErr.StatusCode
 	responseBody := failoverErr.ResponseBody
 	if service.IsOpenAISilentRefusalErrorBody(responseBody) {

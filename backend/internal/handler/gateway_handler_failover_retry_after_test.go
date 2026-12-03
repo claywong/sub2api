@@ -44,16 +44,18 @@ func newUpstream429FailoverErr(retryAfter string) *service.UpstreamFailoverError
 }
 
 func TestGatewayHandleFailoverExhaustedCopiesUpstreamRetryAfter(t *testing.T) {
+	// 透传值统一为取整后的秒数，并按下游上限（默认 300s）封顶；HTTP date 会换算为剩余秒数。
 	httpDate := time.Now().Add(time.Hour).UTC().Format(http.TimeFormat)
 	tests := []struct {
 		name       string
 		retryAfter string
 		want       string
 	}{
-		{name: "delta seconds", retryAfter: "1800", want: "1800"},
-		{name: "http date", retryAfter: httpDate, want: httpDate},
+		{name: "delta seconds below cap", retryAfter: "120", want: "120"},
+		{name: "delta seconds capped", retryAfter: "1800", want: "300"},
+		{name: "http date capped", retryAfter: httpDate, want: "300"},
 		{name: "invalid value dropped", retryAfter: "soon", want: ""},
-		{name: "beyond seven days dropped", retryAfter: "604801", want: ""},
+		{name: "huge value capped", retryAfter: "604801", want: "300"},
 		{name: "absent", retryAfter: "", want: ""},
 	}
 	for _, tt := range tests {
