@@ -230,7 +230,7 @@ func (u *captureUpstream) Do(req *http.Request, _ string, accountID int64, _ int
 	return u.respondFor(req), nil
 }
 
-func (u *captureUpstream) DoWithTLS(req *http.Request, _ string, accountID int64, _ int, _ *tlsfingerprint.Profile) (*http.Response, error) {
+func (u *captureUpstream) DoWithTLS(req *http.Request, _ string, accountID int64, _ int, _ *tlsfingerprint.Profile, _ time.Duration) (*http.Response, error) {
 	u.capture(req, accountID)
 	return u.respondFor(req), nil
 }
@@ -274,7 +274,7 @@ func newCompositePoolPolicyTestRouter(t *testing.T, in poolPolicyRouterInput) (*
 	cfg.Security.URLAllowlist.AllowInsecureHTTP = true
 
 	billingService := service.NewBillingService(cfg, nil)
-	billingCache := service.NewBillingCacheService(nil, nil, nil, nil, nil, nil, cfg, nil)
+	billingCache := service.NewBillingCacheService(nil, nil, nil, nil, nil, nil, cfg, nil, nil)
 	concurrencyService := service.NewConcurrencyService(in.cache)
 	deferred := &service.DeferredService{}
 
@@ -282,12 +282,12 @@ func newCompositePoolPolicyTestRouter(t *testing.T, in poolPolicyRouterInput) (*
 		repo, groupRepo, nil, nil, nil, nil, nil, nil, cfg, nil,
 		concurrencyService, billingService, nil, billingCache, nil,
 		in.upstream, deferred, nil, nil, nil, nil, nil, nil, nil, nil,
-		compositeResolver, nil, nil,
+		compositeResolver, nil, nil, nil,
 	)
 	openAIGateway := service.NewOpenAIGatewayService(
 		repo, nil, nil, nil, nil, nil, newStickyMemoryGatewayCache(), cfg, nil, concurrencyService,
-		billingService, nil, billingCache, in.upstream, deferred,
-		nil, nil, nil, nil, nil, nil, nil,
+		billingService, nil, billingCache, nil, in.upstream, deferred,
+		nil, nil, nil, nil, nil, nil, nil, nil,
 	)
 
 	handlers := &handler.Handlers{

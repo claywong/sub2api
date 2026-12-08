@@ -11,6 +11,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/Wei-Shaw/sub2api/internal/config"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/ctxkey"
@@ -39,7 +40,7 @@ func (u *geminiResponsesHandlerUpstreamStub) Do(req *http.Request, _ string, _ i
 	return u.respond(idx, req, body), nil
 }
 
-func (u *geminiResponsesHandlerUpstreamStub) DoWithTLS(req *http.Request, proxyURL string, accountID int64, concurrency int, _ *tlsfingerprint.Profile) (*http.Response, error) {
+func (u *geminiResponsesHandlerUpstreamStub) DoWithTLS(req *http.Request, proxyURL string, accountID int64, concurrency int, _ *tlsfingerprint.Profile, _ time.Duration) (*http.Response, error) {
 	return u.Do(req, proxyURL, accountID, concurrency)
 }
 
@@ -97,10 +98,10 @@ func TestGatewayHandlerResponses_RoutesGeminiGroupNativelyWithPreviousResponseID
 	gatewayService := service.NewGatewayService(
 		nil, groupRepo, nil, nil, nil, nil, nil, nil, nil,
 		snapshot,
-		nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,
+		nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,
 	)
 	geminiCompat := service.NewGeminiMessagesCompatService(nil, groupRepo, nil, snapshot, nil, nil, upstream, nil, cfg)
-	billingCacheService := service.NewBillingCacheService(nil, nil, nil, nil, nil, nil, cfg, nil)
+	billingCacheService := service.NewBillingCacheService(nil, nil, nil, nil, nil, nil, cfg, nil, nil)
 	t.Cleanup(billingCacheService.Stop)
 
 	h := &GatewayHandler{

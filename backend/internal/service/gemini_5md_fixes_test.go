@@ -36,7 +36,7 @@ func (u *gemini5MDFixUpstreamStub) Do(req *http.Request, _ string, _ int64, _ in
 	return u.respond(callIdx, req, body), nil
 }
 
-func (u *gemini5MDFixUpstreamStub) DoWithTLS(req *http.Request, proxyURL string, accountID int64, concurrency int, _ *tlsfingerprint.Profile) (*http.Response, error) {
+func (u *gemini5MDFixUpstreamStub) DoWithTLS(req *http.Request, proxyURL string, accountID int64, concurrency int, _ *tlsfingerprint.Profile, _ time.Duration) (*http.Response, error) {
 	return u.Do(req, proxyURL, accountID, concurrency)
 }
 

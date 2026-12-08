@@ -68,7 +68,7 @@ func newPoolAttemptBilling(t *testing.T, entry *service.UserPlatformQuotaCacheEn
 	cfg.Billing.UserPlatformQuotaCacheTTLSeconds = 60
 	return service.NewBillingCacheService(
 		&poolAttemptFakeQuotaCache{entry: entry}, nil, nil, nil, nil, nil, cfg,
-		&poolAttemptFakeQuotaRepo{})
+		&poolAttemptFakeQuotaRepo{}, nil)
 }
 
 // ── compositePoolAttemptContext ──────────────────────────────────────────────
@@ -262,7 +262,7 @@ func TestEvaluateCompositePoolAttemptPolicy_ChannelRestrictionDeniesSelectedPlat
 	}, nil, nil, nil, nil)
 	gateway := service.NewOpenAIGatewayService(
 		nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,
-		nil, nil, nil, nil, nil, channelSvc, nil, nil, nil,
+		nil, nil, nil, nil, nil, nil, channelSvc, nil, nil, nil, nil,
 	)
 	groupID := int64(4311)
 	apiKey := &service.APIKey{GroupID: &groupID, Group: &service.Group{ID: groupID, Platform: service.PlatformComposite}}
@@ -304,7 +304,7 @@ func TestCompositePoolAttemptChannelPolicyIsPureAndLazy(t *testing.T) {
 	channelSvc := service.NewChannelService(repo, nil, nil, nil, nil)
 	gateway := service.NewOpenAIGatewayService(
 		nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,
-		nil, nil, nil, nil, nil, channelSvc, nil, nil, nil,
+		nil, nil, nil, nil, nil, nil, channelSvc, nil, nil, nil, nil,
 	)
 	groupID := int64(4312)
 	attemptCtx := service.WithResolvedTargetPlatform(context.Background(), service.PlatformDeepseek)

@@ -11,6 +11,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/Wei-Shaw/sub2api/internal/config"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/ctxkey"
@@ -67,7 +68,7 @@ func (u *compositePoolFakeUpstream) Do(req *http.Request, _ string, accountID in
 	}, nil
 }
 
-func (u *compositePoolFakeUpstream) DoWithTLS(req *http.Request, proxyURL string, accountID int64, concurrency int, _ *tlsfingerprint.Profile) (*http.Response, error) {
+func (u *compositePoolFakeUpstream) DoWithTLS(req *http.Request, proxyURL string, accountID int64, concurrency int, _ *tlsfingerprint.Profile, _ time.Duration) (*http.Response, error) {
 	return u.Do(req, proxyURL, accountID, concurrency)
 }
 
@@ -183,7 +184,7 @@ func newCompositePoolMessagesHarness(t *testing.T, accounts []*service.Account) 
 		billingService,
 		nil, nil, nil, // rateLimitService / billingCacheService / identityService
 		gwUpstream, // httpUpstream：generic Forward / CountTokens 假上游
-		nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,
+		nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,
 	)
 
 	openAIGatewayService := service.NewOpenAIGatewayService(
@@ -194,12 +195,12 @@ func newCompositePoolMessagesHarness(t *testing.T, accounts []*service.Account) 
 		nil, nil,
 		billingService,
 		nil, nil,
-		openAIUpstream,                          // httpUpstream：委派链假上游
+		nil, openAIUpstream, // httpUpstream：委派链假上游
 		service.NewDeferredService(nil, nil, 0), // deferredService：SIMPLE 模式入账后登记 last_used
-		nil, nil, nil, nil, nil, nil, nil,
+		nil, nil, nil, nil, nil, nil, nil, nil,
 	)
 
-	billingCacheService := service.NewBillingCacheService(nil, nil, nil, nil, nil, nil, cfg, nil)
+	billingCacheService := service.NewBillingCacheService(nil, nil, nil, nil, nil, nil, cfg, nil, nil)
 	t.Cleanup(billingCacheService.Stop)
 
 	handler := &GatewayHandler{

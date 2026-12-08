@@ -110,7 +110,7 @@ func (u *attemptPolicyUpstream) Do(req *http.Request, _ string, accountID int64,
 	return u.respondFor(req, body), nil
 }
 
-func (u *attemptPolicyUpstream) DoWithTLS(req *http.Request, _ string, accountID int64, _ int, _ *tlsfingerprint.Profile) (*http.Response, error) {
+func (u *attemptPolicyUpstream) DoWithTLS(req *http.Request, _ string, accountID int64, _ int, _ *tlsfingerprint.Profile, _ time.Duration) (*http.Response, error) {
 	body := u.capture(req, accountID)
 	return u.respondFor(req, body), nil
 }
@@ -409,7 +409,7 @@ func newCompositePoolAttemptPolicyRouter(t *testing.T, in attemptPolicyRouterInp
 	billingService := service.NewBillingService(cfg, nil)
 	pricingResolver := service.NewModelPricingResolver(nil, billingService)
 	billingCache := service.NewBillingCacheService(
-		in.quotaCache, nil, nil, nil, in.rpmCache, nil, cfg, &attemptPolicyQuotaRepo{})
+		in.quotaCache, nil, nil, nil, in.rpmCache, nil, cfg, &attemptPolicyQuotaRepo{}, nil)
 	concurrencyService := service.NewConcurrencyService(&compositeDispatchConcurrencyCache{})
 	deferred := &service.DeferredService{}
 
@@ -419,12 +419,12 @@ func newCompositePoolAttemptPolicyRouter(t *testing.T, in attemptPolicyRouterInp
 		repo, groupRepo, nil, nil, nil, nil, nil, nil, cfg, nil,
 		concurrencyService, billingService, nil, billingCache, nil,
 		in.upstream, deferred, nil, nil, nil, nil, nil, nil, channelSvc, nil,
-		compositeResolver, nil, nil,
+		compositeResolver, nil, nil, nil,
 	)
 	openAIGateway := service.NewOpenAIGatewayService(
 		repo, nil, nil, in.userRepo, nil, nil, in.stickyCache, cfg, nil, concurrencyService,
-		billingService, nil, billingCache, in.upstream, deferred,
-		nil, nil, pricingResolver, channelSvc, nil, nil, &attemptPolicyQuotaRepo{},
+		billingService, nil, billingCache, nil, in.upstream, deferred,
+		nil, nil, pricingResolver, channelSvc, nil, nil, nil, &attemptPolicyQuotaRepo{},
 	)
 
 	handlers := &handler.Handlers{

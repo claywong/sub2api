@@ -36,6 +36,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/Wei-Shaw/sub2api/internal/config"
 	"github.com/Wei-Shaw/sub2api/internal/handler"
@@ -99,7 +100,7 @@ func (u *compositeDispatchUpstream) Do(req *http.Request, _ string, accountID in
 	return u.respond(req), nil
 }
 
-func (u *compositeDispatchUpstream) DoWithTLS(req *http.Request, _ string, accountID int64, _ int, _ *tlsfingerprint.Profile) (*http.Response, error) {
+func (u *compositeDispatchUpstream) DoWithTLS(req *http.Request, _ string, accountID int64, _ int, _ *tlsfingerprint.Profile, _ time.Duration) (*http.Response, error) {
 	u.record(req, accountID)
 	return u.respond(req), nil
 }
@@ -440,7 +441,7 @@ func TestCompositeAmbiguousModelChatCompletionsForwardedViaOpenAIGatewayUpstream
 	cfg.Security.URLAllowlist.AllowInsecureHTTP = true
 
 	billingService := service.NewBillingService(cfg, nil)
-	billingCache := service.NewBillingCacheService(nil, nil, nil, nil, nil, nil, cfg, nil)
+	billingCache := service.NewBillingCacheService(nil, nil, nil, nil, nil, nil, cfg, nil, nil)
 	concurrencyService := service.NewConcurrencyService(&compositeDispatchConcurrencyCache{})
 	deferred := &service.DeferredService{}
 
@@ -448,12 +449,12 @@ func TestCompositeAmbiguousModelChatCompletionsForwardedViaOpenAIGatewayUpstream
 		repo, groupRepo, nil, nil, nil, nil, nil, nil, cfg, nil,
 		concurrencyService, billingService, nil, billingCache, nil,
 		upstream, deferred, nil, nil, nil, nil, nil, nil, nil, nil,
-		compositeResolver, nil, nil,
+		compositeResolver, nil, nil, nil,
 	)
 	openAIGateway := service.NewOpenAIGatewayService(
 		repo, nil, nil, nil, nil, nil, nil, cfg, nil, nil,
-		billingService, nil, billingCache, upstream, deferred,
-		nil, nil, nil, nil, nil, nil, nil,
+		billingService, nil, billingCache, nil, upstream, deferred,
+		nil, nil, nil, nil, nil, nil, nil, nil,
 	)
 
 	handlers := &handler.Handlers{

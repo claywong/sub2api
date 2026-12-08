@@ -93,9 +93,9 @@ func TestClaudeCodeOnlyFallback_PreservesPrimaryGroupChannelAttribution(t *testi
 
 	gwSvc := service.NewGatewayService(
 		nil, groupRepo, usageRepo, nil, nil, nil, nil, nil, cfg, snap, nil, bs, nil, nil, nil,
-		gwUpstream, nil, nil, nil, nil, nil, nil, nil, channelSvc, resolver, nil, nil, nil,
+		gwUpstream, nil, nil, nil, nil, nil, nil, nil, channelSvc, resolver, nil, nil, nil, nil,
 	)
-	billingCache := service.NewBillingCacheService(nil, nil, nil, nil, nil, nil, cfg, nil)
+	billingCache := service.NewBillingCacheService(nil, nil, nil, nil, nil, nil, cfg, nil, nil)
 	t.Cleanup(billingCache.Stop)
 
 	h := &GatewayHandler{
@@ -224,9 +224,9 @@ func TestClaudeCodeOnlyFallback_ExplicitCompositeRouteSecondAttemptFailoverSucce
 	rateLimitSvc := service.NewRateLimitService(nil, nil, cfg, nil, nil)
 	gwSvc := service.NewGatewayService(
 		nil, groupRepo, usageRepo, nil, nil, nil, nil, nil, cfg, snap, nil, bs, rateLimitSvc, nil, nil,
-		gwUpstream, nil, nil, nil, nil, nil, nil, nil, nil, nil, compositeResolver, nil, nil,
+		gwUpstream, nil, nil, nil, nil, nil, nil, nil, nil, nil, compositeResolver, nil, nil, nil,
 	)
-	billingCache := service.NewBillingCacheService(nil, nil, nil, nil, nil, nil, cfg, nil)
+	billingCache := service.NewBillingCacheService(nil, nil, nil, nil, nil, nil, cfg, nil, nil)
 	t.Cleanup(billingCache.Stop)
 
 	h := &GatewayHandler{
