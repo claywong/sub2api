@@ -304,8 +304,9 @@ func TestCompositePool_PreservesPolicyFailureInsteadOf502WhenExhausted(t *testin
 		service.PlatformAnthropic, service.PlatformOpenAI)
 	harness.handler.Messages(c)
 
-	require.Equal(t, http.StatusTooManyRequests, rec.Code, rec.Body.String())
-	require.NotEmpty(t, rec.Header().Get("Retry-After"))
+	// 额度耗尽映射为 403 + quota_exhausted（见 billingErrorDetails），不再返回 429/Retry-After。
+	require.Equal(t, http.StatusForbidden, rec.Code, rec.Body.String())
+	require.Contains(t, rec.Body.String(), "quota_exhausted")
 	require.Empty(t, harness.openAIUpstream.snapshot())
 }
 

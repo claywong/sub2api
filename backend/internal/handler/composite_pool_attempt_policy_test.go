@@ -157,9 +157,10 @@ func TestRespondCompositePoolAttemptPolicyFailure_QuotaMapsToBillingErrorDetails
 		QuotaErr: service.ErrUserPlatformDailyQuotaExhausted,
 	}, write)
 
-	require.Equal(t, http.StatusTooManyRequests, gotStatus)
-	require.Equal(t, "rate_limit_exceeded", gotCode)
-	require.NotEmpty(t, c.Writer.Header().Get("Retry-After"), "quota denial must keep the Retry-After semantics of billingErrorDetails")
+	// 额度耗尽只能等窗口重置，billingErrorDetails 映射为 403 + quota_exhausted，且不带 Retry-After。
+	require.Equal(t, http.StatusForbidden, gotStatus)
+	require.Equal(t, "quota_exhausted", gotCode)
+	require.Empty(t, c.Writer.Header().Get("Retry-After"))
 }
 
 func TestRespondCompositePoolAttemptPolicyFailure_ChannelRestrictionStays503(t *testing.T) {
