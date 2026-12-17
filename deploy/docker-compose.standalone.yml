@@ -85,6 +85,9 @@ services:
       - JWT_SECRET=${JWT_SECRET:-}
       - JWT_EXPIRE_HOUR=${JWT_EXPIRE_HOUR:-24}
 
+      # Optional server-only 4code usage integration
+      - UPSTREAM_USAGE_ADMIN_KEY=${UPSTREAM_USAGE_ADMIN_KEY:-}
+
       # =======================================================================
       # Setup Configuration
       # =======================================================================

@@ -1,8 +1,11 @@
 package handler
 
 import (
+	"os"
+
 	"github.com/Wei-Shaw/sub2api/internal/handler/dto"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/response"
+	"github.com/Wei-Shaw/sub2api/internal/pkg/upstreamusage"
 	middleware2 "github.com/Wei-Shaw/sub2api/internal/server/middleware"
 	"github.com/Wei-Shaw/sub2api/internal/service"
 
@@ -32,6 +35,7 @@ type SubscriptionProgressInfo struct {
 
 // SubscriptionHandler handles user subscription operations
 type SubscriptionHandler struct {
+	upstreamUsage          *upstreamusage.Client
 	subscriptionService    *service.SubscriptionService
 	modelQuotaUsageService *service.ModelQuotaUsageService
 }
@@ -42,6 +46,7 @@ func NewSubscriptionHandler(
 	modelQuotaUsageService *service.ModelQuotaUsageService,
 ) *SubscriptionHandler {
 	return &SubscriptionHandler{
+		upstreamUsage:          upstreamusage.New(os.Getenv("UPSTREAM_USAGE_ADMIN_KEY")),
 		subscriptionService:    subscriptionService,
 		modelQuotaUsageService: modelQuotaUsageService,
 	}

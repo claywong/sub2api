@@ -247,6 +247,18 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/upstream-usage',
+    name: 'UpstreamUsage',
+    component: () => import('@/views/user/UpstreamUsageView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: false,
+      title: 'Upstream Usage',
+      titleKey: 'upstreamUsage.title',
+      descriptionKey: 'upstreamUsage.description'
+    }
+  },
+  {
     path: '/redeem',
     name: 'Redeem',
     component: () => import('@/views/user/RedeemView.vue'),
